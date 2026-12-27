@@ -5,8 +5,8 @@ system to be unresponsive in extreme cases.
 """
 
 import concurrent.futures
-import sys
 import logging
+import sys
 import time
 from functools import partial
 

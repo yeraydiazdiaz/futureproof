@@ -1,14 +1,13 @@
-import os
 import logging
+import os
 import time
 from functools import partial
 from random import random
 
+import conftest
 import pytest
 
 import futureproof
-
-import conftest
 
 
 def _setup_logging():

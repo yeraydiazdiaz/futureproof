@@ -1,10 +1,10 @@
 import logging
 import queue
-from typing import Any, Callable, List, Union, Iterable, Iterator
 from enum import Enum
 from functools import partial
-from threading import Lock
 from itertools import chain
+from threading import Lock
+from typing import Any, Callable, Iterable, Iterator, List, Union
 
 import attr
 
