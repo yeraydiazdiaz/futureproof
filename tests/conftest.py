@@ -1,5 +1,4 @@
 import os
-import sys
 
 import pytest
 
@@ -17,7 +16,7 @@ def get_executor_for_type(*args, **kwargs):
 
 def get_thread_executor(*args, request=None, **kwargs):
     kwargs.setdefault("max_workers", 3)
-    if request and sys.version_info >= (3, 6):
+    if request:
         kwargs["thread_name_prefix"] = request.function.__name__
     return futureproof.ThreadPoolExecutor(*args, **kwargs)
 

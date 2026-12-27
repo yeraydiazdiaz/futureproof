@@ -1,10 +1,13 @@
 import logging
 import queue
+from collections.abc import Callable, Iterable, Iterator
+from concurrent import futures
 from enum import Enum
 from functools import partial
 from itertools import chain
 from threading import Lock
-from typing import Any, Callable, Iterable, Iterator, List, Union
+from types import TracebackType
+from typing import Any, Never, Self
 
 import attr
 
@@ -28,11 +31,11 @@ class Task:
     When submitted a Future is added to it encapsulating the result.
     """
 
-    fn = attr.ib()  # type: Callable
-    args = attr.ib(default=())  # type: tuple
-    kwargs = attr.ib(default={})  # type: dict
-    result = attr.ib(default=None)  # type: Any
-    complete = attr.ib(default=False)  # type: bool
+    fn: Callable[..., Any] = attr.ib()
+    args: tuple[Any, ...] = attr.ib(default=())
+    kwargs: dict[str, Any] = attr.ib(factory=dict)
+    result: Any = attr.ib(default=None)
+    complete: bool = attr.ib(default=False)
 
 
 class TaskManager:
@@ -53,8 +56,8 @@ class TaskManager:
     def __init__(
         self,
         executor: executors._FutureProofExecutor,
-        error_policy: Union[ErrorPolicyEnum, str] = ErrorPolicyEnum.RAISE,
-    ):
+        error_policy: ErrorPolicyEnum | str = ErrorPolicyEnum.RAISE,
+    ) -> None:
         self._tasks_in_queue = 0
         self._error_policy = (
             error_policy
@@ -63,22 +66,27 @@ class TaskManager:
         )
         self._executor = executor
         self._shutdown = False
-        self._tasks = []  # type: Iterable
-        self._submitted_task_count = 0  # type: int
-        self._results_queue = queue.Queue()  # type: queue.Queue
+        self._tasks: Iterable[Task] = []
+        self._submitted_task_count: int = 0
+        self._results_queue: queue.Queue[Task] = queue.Queue()
         #: List of completed Task objects
-        self.completed_tasks = []  # type: List[Task]
-        self._completed_tasks_lock = Lock()  # type: Lock
+        self.completed_tasks: list[Task] = []
+        self._completed_tasks_lock: Lock = Lock()
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         self.run()
         self.join()
 
     @property
-    def results(self) -> List:
+    def results(self) -> list[Any]:
         """List of results for completed tasks.
 
         Note the contents may different as more tasks are completed.
@@ -86,7 +94,7 @@ class TaskManager:
         with self._completed_tasks_lock:
             return [task.result for task in self.completed_tasks if task.complete]
 
-    def submit(self, fn: Callable, *args: Any, **kwargs: Any) -> Task:
+    def submit(self, fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Task:
         """Submit a task for execution.
 
         The newly created :class:`Task` will be returned.
@@ -95,13 +103,13 @@ class TaskManager:
         self._tasks = chain(self._tasks, [task])
         return task
 
-    def map(self, fn: Callable, iterable: Iterable) -> None:
+    def map(self, fn: Callable[..., Any], iterable: Iterable[Any]) -> None:
         """Submit a set of tasks from a callable and a iterable of arguments
 
         `iterable` may be any iterable of primitives or an iterable of argument tuples.
         """
 
-        def gen():
+        def gen() -> Iterator[Task]:
             for i in iterable:
                 args = i if isinstance(i, tuple) else (i,)
                 yield Task(fn, args)
@@ -109,7 +117,7 @@ class TaskManager:
         self._tasks = chain(self._tasks, gen())
 
     def run(self) -> None:
-        """Start the manager and wait until all tasks are completed before shutting down."""
+        """Start the manager and wait until all tasks are complete before shutting down."""
         for _ in self.as_completed():
             pass
 
@@ -137,16 +145,14 @@ class TaskManager:
 
     def _submit_task(self, task: Task) -> None:
         """Submits a task to the executor, note this will block if the queue is full."""
-        logger.debug(
-            "Tasks in queue: %d, submitting task %r", self._tasks_in_queue, task
-        )
+        logger.debug("Tasks in queue: %d, submitting task %r", self._tasks_in_queue, task)
         self._tasks_in_queue += 1
         fut = self._executor.submit(task.fn, *task.args, **task.kwargs)
         cb = partial(self._on_complete, task=task)
         fut.add_done_callback(cb)
         self._submitted_task_count += 1
 
-    def _on_complete(self, future, task):
+    def _on_complete(self, future: futures.Future[Any], task: Task) -> None:
         """Called once per future to perform an operation over the result.
 
         Note this function is called by the executing threads.
@@ -155,7 +161,7 @@ class TaskManager:
         complete_task.complete = True
         try:
             complete_task.result = future.result()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             logger.debug("Exception on task %r", complete_task)
             complete_task.result = exc
         finally:
@@ -190,7 +196,7 @@ class TaskManager:
 
         return completed_task
 
-    def _raise(self, exception) -> None:
+    def _raise(self, exception: Exception) -> Never:
         """Performs cleanup before raising an exception."""
         logger.info("Raising exception and shutting down")
         self._shutdown = True
