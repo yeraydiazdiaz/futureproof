@@ -1,4 +1,5 @@
 .python-version
+.direnv/
 *.code-workspace
 .mypy_cache/
 .vscode/

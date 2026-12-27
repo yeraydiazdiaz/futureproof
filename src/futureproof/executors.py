@@ -109,7 +109,7 @@ class ThreadPoolExecutor(_FutureProofExecutor):
             futures.ThreadPoolExecutor,
             *args,
             monitor_interval=monitor_interval,
-            **kwargs
+            **kwargs,
         )
 
 
@@ -133,7 +133,7 @@ class ProcessPoolExecutor(_FutureProofExecutor):
             futures.ProcessPoolExecutor,
             *args,
             monitor_interval=monitor_interval,
-            **kwargs
+            **kwargs,
         )
 
     def join(self):

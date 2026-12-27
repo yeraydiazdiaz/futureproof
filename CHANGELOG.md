@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Update to use pyproject.toml
+- Drop support for Python 3.6, 3.7, 3.8, 3.9, and 3.10
+- Add support for Python 3.11, 3.12, 3.13, 3.14, and 3.15
+
 ## 0.3.1
 
 - Add support for Python 3.10
