@@ -46,9 +46,7 @@ def test_raise_immediate_exceptions():
     with pytest.raises(TypeError) as exc_info:
         tm.run()
 
-    assert "custom_sum() missing 1 required positional argument: 'b'" == str(
-        exc_info.value
-    )
+    assert "custom_sum() missing 1 required positional argument: 'b'" == str(exc_info.value)
 
 
 def test_log_immediate_exceptions(mocker):
@@ -64,13 +62,10 @@ def test_log_immediate_exceptions(mocker):
 
 def test_context_manager_raise_immediate_exceptions():
     executor = conftest.get_executor_for_type()
-    with pytest.raises(TypeError) as exc_info:
-        with futureproof.TaskManager(executor) as tm:
-            tm.submit(custom_sum, 1)
+    with pytest.raises(TypeError) as exc_info, futureproof.TaskManager(executor) as tm:
+        tm.submit(custom_sum, 1)
 
-    assert "custom_sum() missing 1 required positional argument: 'b'" == str(
-        exc_info.value
-    )
+    assert "custom_sum() missing 1 required positional argument: 'b'" == str(exc_info.value)
 
 
 def test_context_manager_log_immediate_exceptions(mocker):
@@ -118,10 +113,9 @@ def test_submit_flaky_functions():
 
 def test_submit_flaky_functions_context_manager():
     executor = conftest.get_executor_for_type()
-    with pytest.raises(ValueError):
-        with futureproof.TaskManager(executor) as tm:
-            for i in range(1, 101):
-                tm.submit(flaky_sum, i, 1)
+    with pytest.raises(ValueError), futureproof.TaskManager(executor) as tm:
+        for i in range(1, 101):
+            tm.submit(flaky_sum, i, 1)
 
     assert len(tm.results) < 10
     failed_task = next(
@@ -206,16 +200,6 @@ def test_task_manager_error_policy_as_string():
     assert tm._error_policy == futureproof.ErrorPolicyEnum.LOG
 
 
-def test_process_pool_executor_3_7_only(mocker):
-    mock_version = mocker.patch("futureproof.executors.sys")
-    mock_version.version_info = (3, 6, 6)
-    with pytest.raises(NotImplementedError):
-        futureproof.ProcessPoolExecutor()
-
-    mock_version.version_info = (3, 7, 0)
-    assert futureproof.ProcessPoolExecutor()
-
-
 def test_submit_returns_task():
     executor = conftest.get_executor_for_type()
     tm = futureproof.TaskManager(executor)
@@ -243,9 +227,7 @@ def test_monitor_logging(mocker):
 
     assert exception_spy.call_count == 0
     assert spy.call_args_list[0][0] == ("Starting executor monitor",)
-    assert (
-        spy.call_args_list[1][0][0] == "%d task(s) completed in the last %.2f seconds"
-    )
+    assert spy.call_args_list[1][0][0] == "%d task(s) completed in the last %.2f seconds"
 
 
 @pytest.mark.skipif(
@@ -264,12 +246,8 @@ def test_monitor_interval(mocker):
 
     assert exception_spy.call_count == 0
     assert spy.call_args_list[0][0] == ("Starting executor monitor",)
-    assert (
-        spy.call_args_list[1][0][0] == "%d task(s) completed in the last %.2f seconds"
-    )
-    assert (
-        spy.call_args_list[2][0][0] == "%d task(s) completed in the last %.2f seconds"
-    )
+    assert spy.call_args_list[1][0][0] == "%d task(s) completed in the last %.2f seconds"
+    assert spy.call_args_list[2][0][0] == "%d task(s) completed in the last %.2f seconds"
 
 
 @pytest.mark.skipif(

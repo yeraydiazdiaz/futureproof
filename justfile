@@ -3,14 +3,15 @@ install-dev:
 	pip install .[dev]
 
 format:
-	black .
-	isort .
+	pyproject-fmt pyproject.toml
+	ruff check --fix src tests
+	ruff format src tests
 
 lint:
-	black --check src tests
-	isort --check src tests
-	flake8 src tests
-	mypy .
+	pyproject-fmt --check pyproject.toml
+	ruff check src tests
+	ruff format --check src tests
+	ty check src tests
 
 tests:
 	coverage run --parallel-mode -m pytest -x -m 'not slow' && \
