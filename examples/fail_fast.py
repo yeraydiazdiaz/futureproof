@@ -5,8 +5,8 @@ until all tasks are completed.
 """
 
 import concurrent.futures
-import sys
 import logging
+import sys
 import time
 from random import random
 

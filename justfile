@@ -1,8 +1,16 @@
-.PHONY: install-dev tests tests-coverage release-test release-pypi docs-server
-
 install-dev:
 	pip install -U pip wheel
 	pip install .[dev]
+
+format:
+	black .
+	isort .
+
+lint:
+	black --check src tests
+	isort --check src tests
+	flake8 src tests
+	mypy .
 
 tests:
 	coverage run --parallel-mode -m pytest -x -m 'not slow' && \

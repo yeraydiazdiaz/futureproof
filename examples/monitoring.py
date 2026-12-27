@@ -4,8 +4,8 @@ versus concurrent.futures which shows no information.
 """
 
 import concurrent.futures
-import sys
 import logging
+import sys
 import time
 from random import random
 

@@ -8,8 +8,8 @@ In contrast concurrent.futures will not raise the exception until we call
 """
 
 import concurrent.futures
-import sys
 import logging
+import sys
 import time
 from random import random
 
