@@ -1,0 +1,87 @@
+[build-system]
+requires = ["hatchling", "hatch-fancy-pypi-readme>=22.8.0"]
+build-backend = "hatchling.build"
+
+[project]
+dynamic = ["readme", "version"]
+name = "futureproof"
+description = "Bulletproof concurrent.futures"
+authors = [{ name = "Yeray Diaz Diaz", email = "yeraydiazdiaz@gmail.com" }]
+requires-python = ">=3.11"
+license = "MIT"
+keywords = ["concurrent", "futures", "multithreading"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = ["attrs"]
+
+[project.urls]
+Documentation = "https://futureproof.readthedocs.io/en/latest/"
+Changelog = "https://github.com/yeraydiazdiaz/futureproof/blob/master/CHANGELOG.md"
+"Bug Tracker" = "https://github.com/yeraydiazdiaz/futureproof/issues"
+"Source Code" = "https://github.com/yeraydiazdiaz/futureproof"
+
+
+[project.optional-dependencies]
+tests = [
+    "futureproof",
+    "pytest-mock",
+    "pytest-timeout",
+    "coverage",
+    "tox",
+]
+docs = [
+    "furo",
+    "myst-parser",
+    "sphinx",
+    "sphinx-autobuild",
+]
+local = [
+    "build",
+    "twine",
+    "wheel",
+    "mypy",
+    "flake8",
+    "black",
+    "pdbp",
+    "ipython",
+    "isort",
+    "mypy",
+    "hatch-fancy-pypi-readme",
+]
+dev = ["futureproof[tests,docs,local]"]
+
+[tool.hatch.version]
+path = "src/futureproof/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/futureproof"]
+
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[tool.flake8]
+max-line-length = 92
+ignore = "E203"
+
+[tool.pytest.ini_options]
+addopts = ["-v"]
+timeout = "1"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]

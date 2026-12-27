@@ -1,21 +1,7 @@
-from .task_manager import TaskManager, ErrorPolicyEnum
-from .executors import ThreadPoolExecutor, ProcessPoolExecutor
+from .executors import ProcessPoolExecutor, ThreadPoolExecutor
+from .task_manager import ErrorPolicyEnum, TaskManager
 
-__version__ = "0.3.1"
-
-__title__ = "futureproof"
-__description__ = "Bulletproof concurrent.futures"
-__url__ = "https://github.com/yeraydiazdiaz/futureproof"
-__uri__ = __url__
-__doc__ = __description__ + " <" + __uri__ + ">"
-
-__author__ = "Yeray Díaz Díaz"
-__email__ = "yeraydiazdiaz@gmail.com"
-
-__license__ = "MIT"
-__copyright__ = "Copyright (c) 2021 Yeray Díaz Díaz"
-
-
+__VERSION__ = "0.4.0"
 __all__ = [
     "TaskManager",
     "ErrorPolicyEnum",

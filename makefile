@@ -1,8 +1,8 @@
 .PHONY: install-dev tests tests-coverage release-test release-pypi docs-server
 
 install-dev:
-	pip install -U pip setuptools wheel
-	pip install -r requirements-dev.txt
+	pip install -U pip wheel
+	pip install .[dev]
 
 tests:
 	coverage run --parallel-mode -m pytest -x -m 'not slow' && \
@@ -18,7 +18,7 @@ tests-process:
 
 package:
 	rm -fr dist/*
-	python setup.py sdist bdist_wheel
+	python -m build
 
 release-test: package
 	@echo "Are you sure you want to release to test.pypi.org? [y/N]" && \
